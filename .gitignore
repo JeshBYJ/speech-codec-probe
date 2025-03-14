@@ -1,0 +1,50 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# envs
+env/
+venv/
+.venv/
+.env
+
+# build artifacts
+build/
+dist/
+*.egg-info/
+*.egg
+
+# data & checkpoints
+data/
+checkpoints/
+ckpts/
+outputs/
+runs/
+wandb/
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.npy
+*.wav
+*.flac
+
+# ide / os
+.idea/
+.vscode/
+.DS_Store
+
+# notebooks
+.ipynb_checkpoints/
+
+# caches
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# logs
+*.log
+logs/
