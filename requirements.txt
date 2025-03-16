@@ -1,0 +1,8 @@
+torch>=2.0
+torchaudio>=2.0
+numpy>=1.23
+soundfile
+librosa
+omegaconf
+tqdm
+scikit-learn
