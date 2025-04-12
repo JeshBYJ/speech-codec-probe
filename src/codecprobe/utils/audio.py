@@ -41,4 +41,6 @@ def pad_to_multiple(wav: torch.Tensor, multiple: int) -> torch.Tensor:
 
 
 def samples_to_frames(n_samples: int, sample_rate: int, frames_per_sec: float) -> int:
-    return int(math.floor(n_samples / sample_rate * frames_per_sec))
+    # NOTE: round, not floor. floor causes off-by-one on boundary frames,
+    # which makes forced-alignment targets line up to the wrong frame.
+    return int(round(n_samples / sample_rate * frames_per_sec))
