@@ -17,7 +17,7 @@ dist/
 *.egg
 
 # data & checkpoints
-data/
+/data/
 checkpoints/
 ckpts/
 outputs/
