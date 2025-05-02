@@ -21,6 +21,12 @@ class SpeakerProbe(nn.Module):
         self.embedder = TokenEmbedder(cfg)
         self.pooling = pooling
         self.dropout = nn.Dropout(cfg.dropout)
+        # small 2-layer MLP. a pure linear head is *too* underfit on large
+        # speaker sets (1000+ ids on VoxCeleb-like splits).
+        self.hidden = nn.Sequential(
+            nn.Linear(cfg.embed_dim, cfg.embed_dim),
+            nn.GELU(),
+        )
         self.fc = nn.Linear(cfg.embed_dim, cfg.num_classes)
 
     def forward(self, tokens, lengths: torch.Tensor | None = None):
@@ -32,7 +38,7 @@ class SpeakerProbe(nn.Module):
             pooled = x.sum(dim=1) / denom if self.pooling == "mean" else x.amax(dim=1)
         else:
             pooled = x.mean(dim=1) if self.pooling == "mean" else x.amax(dim=1)
-        return self.fc(self.dropout(pooled))
+        return self.fc(self.dropout(self.hidden(pooled)))
 
     def compute_loss(self, tokens, targets, lengths=None):
         logits = self(tokens, lengths)
