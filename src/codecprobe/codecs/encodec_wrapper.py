@@ -27,6 +27,8 @@ class EncodecCodec(Codec):
             return wav
         return torchaudio.functional.resample(wav, src_sr, self.sample_rate)
 
+    MAX_CHUNK_SEC = 30.0   # avoid OOM on long clips
+
     @torch.inference_mode()
     def encode(self, wav, src_sr: int = 16000):
         wav = self._resample(wav.to(self.device), src_sr)
@@ -34,10 +36,19 @@ class EncodecCodec(Codec):
             wav = wav.unsqueeze(0)
         # EncodecModel expects (B, C, T). assume mono
         wav = wav.unsqueeze(1)
-        out = self.model.encode(wav, bandwidth=self.bandwidth)
-        # audio_codes: (1, B, n_q, T) - the leading 1 is "num chunks"
-        codes = out.audio_codes[0]
-        return codes  # (B, Q, T)
+
+        max_samples = int(self.MAX_CHUNK_SEC * self.sample_rate)
+        if wav.size(-1) <= max_samples:
+            out = self.model.encode(wav, bandwidth=self.bandwidth)
+            return out.audio_codes[0]  # (B, Q, T)
+
+        # stitch long clips
+        chunks = []
+        for s in range(0, wav.size(-1), max_samples):
+            seg = wav[..., s:s + max_samples]
+            out = self.model.encode(seg, bandwidth=self.bandwidth)
+            chunks.append(out.audio_codes[0])
+        return torch.cat(chunks, dim=-1)
 
     @torch.inference_mode()
     def decode(self, tokens):
