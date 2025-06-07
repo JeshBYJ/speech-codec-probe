@@ -52,3 +52,10 @@ class LinearProbe(nn.Module):
         x = self.embedder(tokens)
         x = self.dropout(x)
         return self.fc(x)
+
+    def compute_loss(self, tokens, targets, mask=None):  # override per task
+        raise NotImplementedError
+
+    @property
+    def num_trainable(self) -> int:
+        return sum(p.numel() for p in self.parameters() if p.requires_grad)
