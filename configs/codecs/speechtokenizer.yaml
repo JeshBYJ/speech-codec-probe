@@ -1,0 +1,11 @@
+# SpeechTokenizer (ICLR'24)
+name: speechtokenizer
+class_path: codecprobe.codecs.speechtokenizer_wrapper.SpeechTokenizerCodec
+sample_rate: 16000
+frames_per_sec: 50.0
+num_quantizers: 8
+codebook_size: 1024
+args:
+  config_path: ckpts/speechtokenizer/config.json
+  ckpt_path:   ckpts/speechtokenizer/SpeechTokenizer.pt
+# Note: layer 0 = semantic (HuBERT-aligned); layers 1-7 = acoustic residuals.

@@ -1,0 +1,9 @@
+# EnCodec 24kHz
+name: encodec_24khz
+class_path: codecprobe.codecs.encodec_wrapper.EncodecCodec
+sample_rate: 24000
+frames_per_sec: 75.0
+num_quantizers: 8
+codebook_size: 1024
+args:
+  bandwidth: 6.0   # -> 6 of 8 codebooks active; 3kbps => 4 codebooks

@@ -1,0 +1,10 @@
+# Prosody (F0 + log-energy) regression probe.
+probe: prosody
+embed_dim: 256
+dropout: 0.1
+epochs: 15
+lr: 1.0e-3
+batch_size: 32
+# F0 is normalized log-Hz; log-energy is already log-scale.
+# We report voicing accuracy + F0 pearson on voiced frames only.
+eval_sets: ["librispeech_dev_clean"]

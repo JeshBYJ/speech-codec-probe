@@ -1,0 +1,10 @@
+# Speaker-ID probe defaults.
+probe: speaker
+embed_dim: 256
+dropout: 0.1
+epochs: 20
+lr: 5.0e-4
+batch_size: 16
+# Speakers disjoint between splits. We use VCTK's 109 speakers (80/29 split).
+num_speakers: 80
+eval_sets: ["vctk_test"]

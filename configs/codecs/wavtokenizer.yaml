@@ -1,0 +1,10 @@
+# WavTokenizer (ICLR'25), small-600-24k-v2
+name: wavtokenizer
+class_path: codecprobe.codecs.wavtokenizer_wrapper.WavTokenizerCodec
+sample_rate: 24000
+frames_per_sec: 40.0
+num_quantizers: 1
+codebook_size: 4096
+args:
+  config_path: ckpts/wavtokenizer/config.yaml
+  ckpt_path:   ckpts/wavtokenizer/wavtokenizer_smalldata_frame40_3s_nq1_code4096_dim512_kmeans200_attn.ckpt

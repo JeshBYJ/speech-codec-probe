@@ -1,0 +1,9 @@
+# Descript Audio Codec (16kHz speech variant)
+name: dac_16khz
+class_path: codecprobe.codecs.dac_wrapper.DACCodec
+sample_rate: 16000
+frames_per_sec: 50.0
+num_quantizers: 12
+codebook_size: 1024
+args:
+  variant: "16khz"

@@ -1,0 +1,10 @@
+# Phoneme probe defaults.
+probe: phoneme
+embed_dim: 256
+dropout: 0.1
+epochs: 15
+lr: 1.0e-3
+batch_size: 32
+weight_decay: 0.0
+# Eval set: timit (tiny) for quick iteration, ls-100 for reported numbers.
+eval_sets: ["timit_test", "librispeech_test_clean"]
