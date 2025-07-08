@@ -1,0 +1,9 @@
+# Mimi (Moshi). Streaming codec at 12.5Hz.
+name: mimi
+class_path: codecprobe.codecs.mimi_wrapper.MimiCodec
+sample_rate: 24000
+frames_per_sec: 12.5
+num_quantizers: 32
+codebook_size: 2048
+args:
+  n_q: 8      # use first 8 codebooks by default (1 semantic + 7 acoustic)
