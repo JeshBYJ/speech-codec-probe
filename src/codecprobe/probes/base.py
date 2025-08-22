@@ -21,21 +21,40 @@ class ProbeConfig:
 
 
 class TokenEmbedder(nn.Module):
-    """Sum of per-codebook embeddings. Cheap but works surprisingly well."""
+    """Per-codebook embeddings, combined across the RVQ stack.
 
-    def __init__(self, cfg: ProbeConfig):
+    Two modes:
+      - 'sum': add embeddings across codebooks (cheap, default)
+      - 'concat': concatenate + linear project (more params, more capacity)
+
+    Also supports `use_layers=[0, 1, 2]` to probe a SUBSET of RVQ layers. This
+    is the interesting setting when asking "does the semantic layer alone
+    carry phoneme info?" on SpeechTokenizer etc.
+    """
+
+    def __init__(self, cfg: ProbeConfig, mode: str = "sum", use_layers=None):
         super().__init__()
+        self.mode = mode
+        self.use_layers = use_layers
         self.embeds = nn.ModuleList(
             [nn.Embedding(cfg.codebook_size, cfg.embed_dim) for _ in range(cfg.num_quantizers)]
         )
+        if mode == "concat":
+            n = len(use_layers) if use_layers else cfg.num_quantizers
+            self.proj = nn.Linear(n * cfg.embed_dim, cfg.embed_dim)
 
     def forward(self, tokens: torch.LongTensor) -> torch.Tensor:
         # tokens: (B, Q, T) -> (B, T, D)
         B, Q, T = tokens.shape
-        out = 0
-        for q in range(Q):
-            out = out + self.embeds[q](tokens[:, q, :])
-        return out
+        layers = self.use_layers if self.use_layers is not None else range(Q)
+        if self.mode == "sum":
+            out = 0
+            for q in layers:
+                out = out + self.embeds[q](tokens[:, q, :])
+            return out
+        # concat
+        parts = [self.embeds[q](tokens[:, q, :]) for q in layers]
+        return self.proj(torch.cat(parts, dim=-1))
 
 
 class LinearProbe(nn.Module):
