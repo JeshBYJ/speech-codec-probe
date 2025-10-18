@@ -5,6 +5,10 @@ arrays to disk. We use npz (per utterance) because:
     - it's simple, no serialization lib
     - the extraction step is I/O bound anyway
     - training-time loader can mmap if we ever need to
+
+Token extraction is cached: if `out_dir / {uid}.npz` exists, we skip it.
+This matters because extracting LibriSpeech-100 through Mimi takes ~40 min on
+a single A100 — you don't want to re-run if the probe training crashes.
 """
 from __future__ import annotations
 
@@ -62,6 +66,8 @@ def extract_tokens(codec, manifest: Path, out_dir: Path, batch_size: int = 4):
             np.savez_compressed(out_dir / f"{uid}.npz", tokens=t)
 
     for uid, audio_path in tqdm(utts, desc="extract"):
+        if (out_dir / f"{uid}.npz").exists():
+            continue
         try:
             wav = load_audio(audio_path, target_sr=codec.sample_rate)
         except Exception as e:
