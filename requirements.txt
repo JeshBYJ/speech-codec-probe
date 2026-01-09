@@ -1,8 +1,10 @@
-torch>=2.0
-torchaudio>=2.0
+torch>=2.3
+torchaudio>=2.3
 numpy>=1.23
 soundfile
 librosa
 omegaconf
 tqdm
 scikit-learn
+matplotlib
+pyworld
