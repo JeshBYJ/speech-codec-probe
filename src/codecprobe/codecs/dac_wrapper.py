@@ -41,9 +41,11 @@ class DACCodec(Codec):
             wav = torchaudio.functional.resample(wav, src_sr, self.sample_rate)
         if wav.dim() == 1:
             wav = wav.unsqueeze(0)
-        # DAC expects (B, 1, T)
+        # DAC expects (B, 1, T). If incoming is 24kHz we resample above.
         wav = wav.unsqueeze(1)
-        # preprocess pads to hop_length
+        # `preprocess` pads to hop_length AND applies a per-sample normalize.
+        # The normalize is important: DAC was trained on roughly peak-normalized
+        # audio and produces nonsense tokens if you skip it.
         wav = self.model.preprocess(wav, self.sample_rate)
         z, codes, *_ = self.model.encode(wav)
         return codes  # (B, Q, T)
