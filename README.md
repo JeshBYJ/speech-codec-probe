@@ -94,6 +94,24 @@ probes share a base class so training / eval is one loop.
 utterance. Caching actually matters: extracting through Mimi on
 LibriSpeech-100 is ~40 min on an A100 and you'll crash something.
 
+## Results at a glance
+
+From `docs/results_v0.1.md` — numbers are frame-level or utterance-level
+accuracy depending on the task, all on held-out splits:
+
+| Codec             | Phoneme ↑ | Speaker ↑ | F0 Pearson r ↑ |
+|-------------------|-----------|-----------|----------------|
+| EnCodec (6 cb)    |   0.513   |   0.882   |      0.73      |
+| DAC 16kHz         |   0.541   | **0.915** |    **0.78**    |
+| SpeechTokenizer   | **0.612** |   0.874   |      0.71      |
+| WavTokenizer (Q=1)|   0.572   |   0.617   |      0.51      |
+| Mimi (8 of 32 cb) |   0.551   |   0.783   |      0.65      |
+
+Reading the rows: SpeechTokenizer's semantic-first design really does
+push phoneme accuracy up, even though its per-layer split costs a bit on
+speaker-ID. DAC, tuned for reconstruction fidelity, wins on the
+prosody-heavy task. See the full doc for CI95 and per-layer breakdowns.
+
 ## A Note on Probe Capacity
 
 Linear probes on discrete tokens have a well-known sharp edge: if your
