@@ -14,7 +14,14 @@ from .base import TokenEmbedder, ProbeConfig
 
 
 def compute_f0_pyworld(wav_np: np.ndarray, sr: int, frame_period_ms: float) -> np.ndarray:
-    """Return F0 in Hz (0 for unvoiced frames)."""
+    """Return F0 in Hz (0 for unvoiced frames).
+
+    NB: pyworld's frame_period is in ms; make sure to pass the codec's
+    frame period (1000 / frames_per_sec), not the audio hop. The prosody
+    probe scope is regression on voiced frames only — we do NOT try to
+    model voicing from tokens because half the codecs don't explicitly
+    represent it and the signal gets lost in the noise.
+    """
     try:
         import pyworld as pw  # type: ignore
     except ImportError as e:
